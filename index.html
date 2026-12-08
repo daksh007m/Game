@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orbit Station: The Leadership Simulator</title>
+<meta name="claude:search" content="A browser game that teaches the Hersey-Blanchard Situational Leadership model from Principles of Management. You command a space station crew for ten weeks, diagnose each crew member's readiness and pick a leadership style from a 2x2 grid. Dark space look with colourful style quadrants. Similar to a leadership training simulation or management serious game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0820;--panel:rgba(255,255,255,.055);--line:rgba(255,255,255,.13);--tx:#eceaff;--mut:#a29fcc;--s1:#ff6f91;--s2:#ffc15e;--s3:#58d6ff;--s4:#7bf2b0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse 80% 50% at 15% 0,#2a1f66 0,transparent 70%),radial-gradient(ellipse 60% 40% at 100% 100%,#0d3a5c 0,transparent 70%),var(--bg);background-attachment:fixed;color:var(--tx);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;min-height:100vh}
+#bg{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+#app{max-width:1080px;margin:0 auto;padding:18px 16px 40px}
+h1,h2,h3,.hd{font-family:Unbounded,"Segoe UI",system-ui,sans-serif;font-weight:700;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;backdrop-filter:blur(12px)}
+.btn{background:linear-gradient(135deg,var(--s3),#8f7bff);color:#08061c;border:0;border-radius:14px;padding:13px 22px;font-weight:600}
+.btn.ghost{background:transparent;color:var(--tx);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.12)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.mut{color:var(--mut)}
+/* hero */
+.hero{padding:54px 0 20px;display:grid;grid-template-columns:1.2fr 1fr;gap:34px;align-items:center}
+.hero h1{font-size:clamp(30px,5.4vw,56px);margin-bottom:16px}
+.hero p{max-width:46ch;margin-bottom:22px;color:var(--mut)}
+.orbit{aspect-ratio:1;position:relative;display:grid;place-items:center}
+.orbit i{position:absolute;border:1px dashed var(--line);border-radius:50%;inset:var(--i)}
+.orbit b{position:absolute;font-size:30px;animation:spin var(--t) linear infinite;inset:var(--i);display:block}
+.orbit b span{position:absolute;top:-16px;left:50%;margin-left:-16px;background:#14123a;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font-size:20px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.core{width:26%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,var(--s3) 40%,#6a4cff);box-shadow:0 0 60px #6a4cff88}
+/* game */
+.top{display:grid;grid-template-columns:auto 1fr 1fr;gap:14px;margin-bottom:14px;align-items:center}
+.top .card{padding:12px 16px}
+.k{font-size:13px;color:var(--mut)}
+.v{font-family:Unbounded,sans-serif;font-size:22px}
+.bar{height:9px;border-radius:9px;background:#ffffff1c;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--s3),var(--s4));transition:width .7s}
+.g{display:grid;grid-template-columns:230px 1fr;gap:14px}
+.crew{display:flex;flex-direction:column;gap:8px}
+.mem{display:grid;grid-template-columns:38px 1fr;gap:4px 10px;align-items:center;padding:10px;border-radius:14px;border:1px solid transparent}
+.mem.on{border-color:var(--s3);background:#58d6ff14}
+.mem .av{font-size:26px;grid-row:span 2}
+.sit{margin-bottom:14px;position:relative}
+.badge{display:inline-block;background:var(--s2);color:#241800;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:600;margin-bottom:8px}
+.quote{font-size:19px;line-height:1.45;max-width:60ch}
+.scan{margin-top:12px}
+.dx{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;margin-top:12px;max-width:440px}
+.axisY{writing-mode:vertical-rl;transform:rotate(180deg);text-align:center;color:var(--mut);font-size:13px}
+.mw{display:grid;grid-template-columns:22px 1fr;gap:8px}
+.mx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.axisX{text-align:center;color:var(--mut);font-size:13px;margin-top:6px;grid-column:2}
+.opt{text-align:left;background:color-mix(in srgb,var(--cc) 11%,transparent);border:2px solid color-mix(in srgb,var(--cc) 55%,transparent);border-radius:18px;padding:16px;min-height:118px;display:flex;flex-direction:column;gap:5px;transition:transform .15s,background .15s}
+.opt b{font-family:Unbounded,sans-serif;font-size:15px;color:var(--cc)}
+.opt small{color:var(--tx);font-size:14px;opacity:.85}
+.opt em{font-style:normal;font-size:12.5px;color:var(--mut)}
+.opt:hover:not(:disabled){transform:translateY(-3px);background:color-mix(in srgb,var(--cc) 22%,transparent)}
+.opt:disabled{cursor:default;opacity:.45}
+.opt.sel{opacity:1;box-shadow:0 0 0 3px #fff}
+.opt.right{opacity:1;border-style:dashed;background:color-mix(in srgb,var(--cc) 26%,transparent)}
+.res{margin-top:14px;border-left:4px solid var(--rc);animation:pop .35s}
+@keyframes pop{from{transform:scale(.97);opacity:0}}
+.delta{display:inline-block;font-family:Unbounded,sans-serif;margin-right:14px}
+.tbl{display:grid;gap:10px;margin:16px 0}
+.tr{display:grid;grid-template-columns:150px 1fr;gap:12px;border-left:4px solid var(--cc);padding-left:12px}
+.big{font-size:clamp(34px,7vw,64px)}
+.stat{display:grid;grid-template-columns:130px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+@media(max-width:780px){.hero,.g{grid-template-columns:1fr}.orbit{max-width:300px;margin:auto}.top{grid-template-columns:1fr 1fr}.tr{grid-template-columns:1fr}.crew{flex-direction:row;overflow-x:auto}.mem{min-width:150px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main id="app"></main>
+<script>
+const S=[0,
+{n:"Directing",a:"Telling",c:"var(--s1)",ic:"📣",d:"Give clear step-by-step orders and supervise closely.",t:"High task, low support"},
+{n:"Coaching",a:"Selling",c:"var(--s2)",ic:"🧭",d:"Explain the why, keep directing and encourage.",t:"High task, high support"},
+{n:"Supporting",a:"Participating",c:"var(--s3)",ic:"🤝",d:"Ask, listen and make the decision together.",t:"Low task, high support"},
+{n:"Delegating",a:"Empowering",c:"var(--s4)",ic:"🚀",d:"Hand over ownership and step back.",t:"Low task, low support"}];
+const D=[0,"Enthusiastic Beginner","Disillusioned Learner","Capable but Cautious","Self-reliant Achiever"];
+const W=[0,
+"Low skill but high energy, so {n} needs clear instructions and close supervision (Directing).",
+"Skills are growing but confidence has dipped, so {n} needs direction plus encouragement (Coaching).",
+"The skill is there but confidence or motivation wobbles, so {n} needs listening and shared decisions (Supporting).",
+"Skilled and motivated, so {n} thrives on ownership and autonomy (Delegating)."];
+const SC=[0,
+["{n} just joined and is eager to calibrate the coolant system, but has never done it before.","{n} volunteers to run the airlock drill with great energy, but skipped the safety manual.","{n} loves the new hydroponics task yet keeps mixing up the nutrient ratios."],
+["{n} has learned the basics of navigation mapping, but repeated errors have drained their confidence: “Maybe I’m not cut out for this.”","{n}’s early excitement has faded. Reports are late and half finished.","{n} is improving at oxygen recycling but is frustrated and hints at asking for a transfer."],
+["{n} is highly skilled with the comms array but second-guesses every decision and keeps asking for approval.","{n} can fix any reactor fault yet seems unmotivated since the shift change.","{n} performs well but hesitates to take ownership of the new project."],
+["{n} has run the cargo bay flawlessly for months and asks for a stretch assignment.","{n} proposes a redesign of the docking process: “Just give me the budget and a deadline.”","{n} has organised the night shift alone and delivers early again."]];
+const NT=["{n}, normally a star performer, has just been handed a brand-new system they have never touched. Keen, but lost.","{n} is a veteran, yet today’s task uses an unfamiliar scanner. They are enthusiastic and have no idea where to start."];
+const CREW=[["Aria Voss","🧑‍🚀",1],["Kenji Ito","👨‍🔧",2],["Lena Okafor","👩‍🔬",3],["Rafael Cruz","🧑‍🍳",4],["Mira Patel","👩‍🚀",2]];
+const $=s=>document.querySelector(s),app=$("#app"),R=a=>a[Math.floor(Math.random()*a.length)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let G;
+function home(){
+ app.innerHTML=`<section class="hero"><div><h1>Orbit Station: the leadership simulator</h1><p>Ten weeks. Five crew members. One rule of management: there is no single best leadership style. Read each person, pick the style that fits, and watch your crew grow.</p><div class="row"><button class="btn" onclick="newGame()">Start the mission</button><button class="btn ghost" onclick="learn()">Learn the model first</button></div></div>
+ <div class="orbit" aria-hidden="true"><i style="--i:0"></i><i style="--i:16%"></i><i style="--i:32%"></i><b style="--i:0;--t:30s"><span>🧑‍🚀</span></b><b style="--i:16%;--t:20s"><span>🤝</span></b><b style="--i:32%;--t:13s"><span>🚀</span></b><div class="core"></div></div></section>
+ <div class="card"><b>Based on:</b> the Situational Leadership Model by Hersey and Blanchard, from Principles of Management (Leading).</div>`}
+function learn(){
+ app.innerHTML=`<button class="btn ghost" onclick="home()">Back</button><h2 style="margin:18px 0 8px;font-size:26px">Situational leadership in one minute</h2>
+ <p class="mut" style="max-width:68ch">Hersey and Blanchard argue that effective leaders flex their style to the readiness of the follower for a specific task. Readiness is competence (can they do it?) plus commitment (do they want to?).</p>
+ <div class="tbl">${[1,2,3,4].map(i=>`<div class="tr" style="--cc:${S[i].c}"><div><b class="hd" style="color:${S[i].c};font-size:15px">${S[i].ic} ${S[i].n}</b><div class="mut">${S[i].t}</div></div><div><b>Readiness ${i}: ${D[i]}</b><br><span class="mut">${W[i].replace("{n}","they")}</span></div></div>`).join("")}</div>
+ <div class="card"><b>How the game works</b><p class="mut">Each week a situation appears. Diagnose the crew member, then press the quadrant that matches the right style. A perfect fit earns the most output and trust, and repeated good fits help people grow, so your style must change as they do. Some tasks are brand new, which resets readiness for that task only. A diagnostic scan reveals competence and commitment but costs 2 output.</p></div>
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="newGame()">Start the mission</button></div>`}
+function newGame(){G={wk:0,out:0,last:-1,crew:CREW.map(c=>({n:c[0],e:c[1],d:c[2],tr:50,st:0})),use:[0,0,0,0,0],ok:[0,0,0,0,0],perfect:0,grow:0,scan:false,res:null,cur:null};next()}
+function next(){
+ if(++G.wk>10)return end();
+ let nt=G.wk==4||G.wk==8,all=G.crew.map((c,i)=>i).filter(i=>i!=G.last),pool=nt?all.filter(i=>G.crew[i].d>=3):all;
+ if(!pool.length){pool=all;nt=false}
+ const i=R(pool),c=G.crew[i],d=nt?1:c.d;
+ G.cur={i,d,nt,txt:R(nt?NT:SC[d]).replace(/{n}/g,c.n)};G.last=i;G.scan=false;G.res=null;game()}
+function scan(){if(!G.scan&&!G.res){G.scan=true;G.out-=2;game()}}
+function pick(s){
+ if(G.res)return;
+ const{i,d,nt}=G.cur,c=G.crew[i],dist=Math.abs(s-d),pts=[12,5,-2,-8][dist];let note="";
+ G.use[s]++;if(!dist){G.ok[s]++;G.perfect++}
+ G.out+=pts;c.tr=cl(c.tr+[15,3,-10,-25][dist],0,100);
+ if(!nt){
+  if(!dist){if(++c.st>=2&&c.d<4){c.d++;c.st=0;G.grow++;note=`🌱 ${c.n} has grown into a ${D[c.d]}. Adapt your style next time.`}}
+  else if(dist>=2){c.st=0;if(c.d>=3&&c.tr<45){c.d--;note=`📉 ${c.n} has disengaged and slipped back to a ${D[c.d]}.`}}}
+ G.res={s,dist,pts,note,tr:[15,3,-10,-25][dist]};game()}
+function game(){
+ const c=G.crew[G.cur.i],d=G.cur.d,r=G.res,morale=Math.round(G.crew.reduce((a,x)=>a+x.tr,0)/5);
+ const cols=["var(--s4)","var(--s2)","var(--s1)","var(--s1)"],verdict=["Perfect fit.","Close, but not ideal.","Style mismatch.","Style mismatch."];
+ const opt=k=>`<button class="opt ${r?(k==r.s?"sel":k==d?"right":""):""}" style="--cc:${S[k].c}" onclick="pick(${k})" ${r?"disabled":""}><b>${S[k].ic} ${S[k].n}</b><small>${S[k].d}</small><em>${S[k].t}</em></button>`;
+ app.innerHTML=`<div class="top"><div class="card"><div class="k">Week</div><div class="v">${G.wk}/10</div></div><div class="card"><div class="k">Station output</div><div class="v">${G.out}</div></div><div class="card"><div class="k">Crew trust ${morale}%</div><div class="bar" style="margin-top:10px"><i style="width:${morale}%"></i></div></div></div>
+ <div class="g"><aside class="card crew">${G.crew.map((m,i)=>`<div class="mem ${i==G.cur.i?"on":""}"><span class="av">${m.e}</span><b>${m.n}</b><div class="bar"><i style="width:${m.tr}%"></i></div></div>`).join("")}</aside>
+ <section><div class="card sit">${G.cur.nt?`<span class="badge">New task</span> `:""}<div class="quote"><span style="font-size:30px">${c.e}</span> ${G.cur.txt}</div>
+ ${G.scan?`<div class="dx"><span class="k">Competence</span><span class="k">Commitment</span><div class="bar"><i style="width:${[0,20,50,85,95][d]}%"></i></div><div class="bar"><i style="width:${[0,90,25,50,95][d]}%"></i></div></div>`:`<button class="btn ghost scan" onclick="scan()" ${r?"disabled":""}>Run diagnostic scan (-2 output)</button>`}</div>
+ <div class="mw"><div class="axisY">More directing behaviour →</div><div class="mx">${[1,2,4,3].map(opt).join("")}</div><div class="axisX">More supportive behaviour →</div></div>
+ ${r?`<div class="card res" style="--rc:${cols[r.dist]}"><b>${verdict[r.dist]}</b> ${r.dist?(r.s>d?`That was too hands-off: ${c.n} did not get the direction or support needed. `:`That was too controlling: ${c.n} felt micromanaged. `):""}${W[d].replace("{n}",c.n)}<div style="margin-top:10px"><span class="delta" style="color:${r.pts>0?"var(--s4)":"var(--s1)"}">${r.pts>0?"+":""}${r.pts} output</span><span class="delta" style="color:${r.tr>0?"var(--s4)":"var(--s1)"}">${r.tr>0?"+":""}${r.tr} trust</span></div>${r.note?`<p style="margin-top:8px">${r.note}</p>`:""}<div class="row" style="margin-top:12px"><button class="btn" onclick="next()">${G.wk==10?"See debrief":"Next week"}</button></div></div>`:""}</section></div>`}
+function end(){
+ const o=G.out,rank=o>=95?["Fleet Admiral","You read people like telemetry."]:o>=70?["Station Commander","A flexible leader with sharp instincts."]:o>=40?["Shift Lead","Good instincts, now work on the harder diagnoses."]:["Cadet Manager","You relied on one style. Flex more next mission."];
+ const top=G.use.indexOf(Math.max(...G.use.slice(1)),1);
+ app.innerHTML=`<div class="card" style="text-align:center;padding:30px"><div class="k">Mission complete</div><h1 class="big">${rank[0]}</h1><p class="mut">${rank[1]}</p><p style="margin-top:10px"><b>${o}</b> output · <b>${G.perfect}/10</b> perfect style fits · <b>${G.grow}</b> crew level-ups</p></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px;font-size:18px">Your style mix</h3>${[1,2,3,4].map(k=>`<div class="stat"><span style="color:${S[k].c}"><b>${S[k].ic} ${S[k].n}</b></span><div class="bar"><i style="width:${G.use[k]*10}%;background:${S[k].c}"></i></div><span>${G.ok[k]}/${G.use[k]} fit</span></div>`).join("")}<p class="mut" style="margin-top:8px">You leaned on <b style="color:${S[top].c}">${S[top].n}</b> most. ${G.use[top]>=6?"Relying on one style is the classic leadership trap.":"A healthy spread shows you adapted to people."}</p></div>
+ <div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px;font-size:18px">Take this to work</h3><p class="mut">1. Diagnose before you act: look at competence and commitment for this task.<br>2. Match the style to the person, not to your habit.<br>3. Readiness is task-specific: experts become beginners on new work.<br>4. People grow, so your style has to keep moving too.</p></div>
+ <div class="row" style="margin-top:16px"><button class="btn" onclick="newGame()">Play again</button><button class="btn ghost" onclick="learn()">Review the model</button></div>`}
+/* starfield */
+(function(){const c=$("#bg"),x=c.getContext("2d");let w,h,st=[];function z(){w=c.width=innerWidth;h=c.height=innerHeight;st=Array.from({length:110},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.3,p:Math.random()*6}))}
+z();addEventListener("resize",z);(function f(t){x.clearRect(0,0,w,h);for(const s of st){x.globalAlpha=.35+.35*Math.sin(t/900+s.p);x.fillStyle="#fff";x.beginPath();x.arc(s.x,s.y,s.r,0,6.3);x.fill()}requestAnimationFrame(f)})(0)})();
+home();
+</script>
+</body>
+</html>
